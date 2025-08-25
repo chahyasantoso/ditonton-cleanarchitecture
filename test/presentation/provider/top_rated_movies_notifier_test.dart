@@ -1,6 +1,6 @@
-import 'package:dartz/dartz.dart';
+import 'package:ditonton/common/result.dart';
 import 'package:ditonton/common/failure.dart';
-import 'package:ditonton/common/state_enum.dart';
+import 'package:ditonton/common/ui_state.dart';
 import 'package:ditonton/domain/entities/movie.dart';
 import 'package:ditonton/domain/usecases/get_top_rated_movies.dart';
 import 'package:ditonton/presentation/provider/top_rated_movies_notifier.dart';
@@ -46,7 +46,7 @@ void main() {
   test('should change state to loading when usecase is called', () async {
     // arrange
     when(mockGetTopRatedMovies.execute())
-        .thenAnswer((_) async => Right(tMovieList));
+        .thenAnswer((_) async => SuccessResult(tMovieList));
     // act
     notifier.fetchTopRatedMovies();
     // assert
@@ -57,7 +57,7 @@ void main() {
   test('should change movies data when data is gotten successfully', () async {
     // arrange
     when(mockGetTopRatedMovies.execute())
-        .thenAnswer((_) async => Right(tMovieList));
+        .thenAnswer((_) async => SuccessResult(tMovieList));
     // act
     await notifier.fetchTopRatedMovies();
     // assert
@@ -69,7 +69,7 @@ void main() {
   test('should return error when data is unsuccessful', () async {
     // arrange
     when(mockGetTopRatedMovies.execute())
-        .thenAnswer((_) async => Left(ServerFailure('Server Failure')));
+        .thenAnswer((_) async => FailureResult(ServerFailure('Server Failure')));
     // act
     await notifier.fetchTopRatedMovies();
     // assert

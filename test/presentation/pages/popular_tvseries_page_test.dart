@@ -1,4 +1,4 @@
-import 'package:ditonton/common/state_enum.dart';
+import 'package:ditonton/common/ui_state.dart';
 import 'package:ditonton/domain/entities/tv_series.dart';
 import 'package:ditonton/presentation/pages/popular_tvseries_page.dart';
 import 'package:ditonton/presentation/provider/popular_tvseries_notifier.dart';
@@ -29,7 +29,7 @@ void main() {
 
   testWidgets('Page should display center progress bar when loading',
           (WidgetTester tester) async {
-        when(mockNotifier.state).thenReturn(requestState.Loading);
+        when(mockNotifier.uiState).thenReturn(const UiLoading<List<TVSeries>>());
 
         final progressBarFinder = find.byType(CircularProgressIndicator);
         final centerFinder = find.byType(Center);
@@ -42,8 +42,7 @@ void main() {
 
   testWidgets('Page should display ListView when data is loaded',
           (WidgetTester tester) async {
-        when(mockNotifier.state).thenReturn(requestState.Loaded);
-        when(mockNotifier.tvSeries).thenReturn(<TVSeries>[]);
+        when(mockNotifier.uiState).thenReturn(const UiLoaded<List<TVSeries>>(<TVSeries>[]));
 
         final listViewFinder = find.byType(ListView);
 
@@ -54,8 +53,7 @@ void main() {
 
   testWidgets('Page should display text with message when Error',
           (WidgetTester tester) async {
-        when(mockNotifier.state).thenReturn(requestState.Error);
-        when(mockNotifier.message).thenReturn('Error message');
+        when(mockNotifier.uiState).thenReturn(const UiError<List<TVSeries>>('Error message'));
 
         final textFinder = find.byKey(Key('error_message'));
 

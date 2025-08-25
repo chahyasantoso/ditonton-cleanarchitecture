@@ -1,4 +1,5 @@
-import 'package:dartz/dartz.dart';
+import 'package:ditonton/common/result.dart';
+import 'package:ditonton/domain/entities/movie.dart';
 import 'package:ditonton/domain/usecases/get_watchlist_movies.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mockito/mockito.dart';
@@ -18,10 +19,11 @@ void main() {
   test('should get list of movies from the repository', () async {
     // arrange
     when(mockMovieRepository.getWatchlistMovies())
-        .thenAnswer((_) async => Right(testMovieList));
+        .thenAnswer((_) async => SuccessResult(testMovieList));
     // act
     final result = await usecase.execute();
     // assert
-    expect(result, Right(testMovieList));
+    expect(result, isA<SuccessResult<List<Movie>>>());
+    expect((result as SuccessResult<List<Movie>>).data, testMovieList);
   });
 }

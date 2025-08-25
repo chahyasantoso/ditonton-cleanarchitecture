@@ -41,20 +41,18 @@ final testMovieDetail = MovieDetail(
 );
 
 final testWatchlistMovie = Movie.watchlist(
-  id: 1,
-  title: 'title',
-  posterPath: 'posterPath',
-  overview: 'overview',
-  isMovie: 1
-);
+    id: 1,
+    title: 'title',
+    posterPath: 'posterPath',
+    overview: 'overview',
+    isMovie: 1);
 
 final testMovieTable = MovieTable(
-  id: 1,
-  title: 'title',
-  posterPath: 'posterPath',
-  overview: 'overview',
-  isMovie: 1
-);
+    id: 1,
+    title: 'title',
+    posterPath: 'posterPath',
+    overview: 'overview',
+    isMovie: 1);
 
 final testMovieMap = {
   'id': 1,
@@ -71,7 +69,7 @@ final testTVSeries = TVSeries(
   id: 557,
   originalTitle: 'Spider-Man',
   overview:
-  'After being bitten by a genetically altered spider, nerdy high school student Peter Parker is endowed with amazing powers to become the Amazing superhero known as Spider-Man.',
+      'After being bitten by a genetically altered spider, nerdy high school student Peter Parker is endowed with amazing powers to become the Amazing superhero known as Spider-Man.',
   popularity: 60.441,
   posterPath: '/rweIrveL43TaxUN0akQEaAXL6x0.jpg',
   releaseDate: '2002-05-01',
@@ -101,16 +99,14 @@ final testWatchlistTVSeries = TVSeries.watchlist(
     title: 'title',
     posterPath: 'posterPath',
     overview: 'overview',
-    isMovie: 0
-);
+    isMovie: 0);
 
 final testTVSeriesTable = MovieTable(
     id: 1,
     title: 'title',
     posterPath: 'posterPath',
     overview: 'overview',
-    isMovie: 0
-);
+    isMovie: 0);
 
 final testTVSeriesMap = {
   'id': 1,
@@ -119,4 +115,3 @@ final testTVSeriesMap = {
   'title': 'title',
   'isMovie': 0,
 };
-

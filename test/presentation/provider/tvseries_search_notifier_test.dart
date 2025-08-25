@@ -1,6 +1,6 @@
-import 'package:dartz/dartz.dart';
+import 'package:ditonton/common/result.dart';
 import 'package:ditonton/common/failure.dart';
-import 'package:ditonton/common/state_enum.dart';
+import 'package:ditonton/common/ui_state.dart';
 import 'package:ditonton/domain/entities/tv_series.dart';
 import 'package:ditonton/domain/usecases/search_tv_series.dart';
 import 'package:ditonton/presentation/provider/tv_series_search_notifier.dart';
@@ -46,7 +46,7 @@ void main() {
     test('should change state to loading when usecase is called', () async {
       // arrange
       when(mockSearchTVSeries.execute(tQuery))
-          .thenAnswer((_) async => Right(tTVSeriesList));
+          .thenAnswer((_) async => SuccessResult(tTVSeriesList));
       // act
       provider.fetchTVSeriesSearch(tQuery);
       // assert
@@ -57,7 +57,7 @@ void main() {
             () async {
           // arrange
           when(mockSearchTVSeries.execute(tQuery))
-              .thenAnswer((_) async => Right(tTVSeriesList));
+              .thenAnswer((_) async => SuccessResult(tTVSeriesList));
           // act
           await provider.fetchTVSeriesSearch(tQuery);
           // assert
@@ -69,7 +69,7 @@ void main() {
     test('should return error when data is unsuccessful', () async {
       // arrange
       when(mockSearchTVSeries.execute(tQuery))
-          .thenAnswer((_) async => Left(ServerFailure('Server Failure')));
+          .thenAnswer((_) async => FailureResult(ServerFailure('Server Failure')));
       // act
       await provider.fetchTVSeriesSearch(tQuery);
       // assert

@@ -1,4 +1,5 @@
-import 'package:dartz/dartz.dart';
+import 'package:ditonton/common/result.dart';
+import 'package:ditonton/domain/entities/tv_series_detail.dart';
 import 'package:ditonton/domain/usecases/get_tv_series_detail.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mockito/mockito.dart';
@@ -20,10 +21,11 @@ void main() {
   test('should get tv series detail from the repository', () async {
     // arrange
     when(mockMovieRepository.getTVSeriesDetail(tId))
-        .thenAnswer((_) async => Right(testTVSeriesDetail));
+        .thenAnswer((_) async => SuccessResult(testTVSeriesDetail));
     // act
     final result = await usecase.execute(tId);
     // assert
-    expect(result, Right(testTVSeriesDetail));
+    expect(result, isA<SuccessResult<TVSeriesDetail>>());
+    expect((result as SuccessResult<TVSeriesDetail>).data, testTVSeriesDetail);
   });
 }

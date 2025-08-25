@@ -1,6 +1,6 @@
-import 'package:dartz/dartz.dart';
+import 'package:ditonton/common/result.dart';
 import 'package:ditonton/common/failure.dart';
-import 'package:ditonton/common/state_enum.dart';
+import 'package:ditonton/common/ui_state.dart';
 import 'package:ditonton/domain/entities/movie.dart';
 import 'package:ditonton/domain/usecases/search_movies.dart';
 import 'package:ditonton/presentation/provider/movie_search_notifier.dart';
@@ -48,22 +48,22 @@ void main() {
     test('should change state to loading when usecase is called', () async {
       // arrange
       when(mockSearchMovies.execute(tQuery))
-          .thenAnswer((_) async => Right(tMovieList));
+          .thenAnswer((_) async => SuccessResult(tMovieList));
       // act
       provider.fetchMovieSearch(tQuery);
       // assert
-      expect(provider.state, requestState.Loading);
+      expect(provider.uiState, isA<UiLoading<List<Movie>>>());
     });
 
     test('should change search result data when data is gotten successfully',
         () async {
       // arrange
       when(mockSearchMovies.execute(tQuery))
-          .thenAnswer((_) async => Right(tMovieList));
+          .thenAnswer((_) async => SuccessResult(tMovieList));
       // act
       await provider.fetchMovieSearch(tQuery);
       // assert
-      expect(provider.state, requestState.Loaded);
+      expect(provider.uiState, isA<UiLoaded<List<Movie>>>());
       expect(provider.searchResult, tMovieList);
       expect(listenerCallCount, 2);
     });
@@ -71,11 +71,11 @@ void main() {
     test('should return error when data is unsuccessful', () async {
       // arrange
       when(mockSearchMovies.execute(tQuery))
-          .thenAnswer((_) async => Left(ServerFailure('Server Failure')));
+          .thenAnswer((_) async => FailureResult(ServerFailure('Server Failure')));
       // act
       await provider.fetchMovieSearch(tQuery);
       // assert
-      expect(provider.state, requestState.Error);
+      expect(provider.uiState, isA<UiError<List<Movie>>>());
       expect(provider.message, 'Server Failure');
       expect(listenerCallCount, 2);
     });

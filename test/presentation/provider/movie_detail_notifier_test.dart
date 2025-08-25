@@ -1,5 +1,6 @@
-import 'package:dartz/dartz.dart';
+import 'package:ditonton/common/result.dart';
 import 'package:ditonton/domain/entities/movie.dart';
+import 'package:ditonton/domain/entities/movie_detail.dart';
 import 'package:ditonton/domain/usecases/get_movie_detail.dart';
 import 'package:ditonton/domain/usecases/get_movie_recommendations.dart';
 import 'package:ditonton/common/failure.dart';
@@ -7,7 +8,7 @@ import 'package:ditonton/domain/usecases/get_watchlist_status.dart';
 import 'package:ditonton/domain/usecases/remove_watchlist.dart';
 import 'package:ditonton/domain/usecases/save_watchlist.dart';
 import 'package:ditonton/presentation/provider/movie_detail_notifier.dart';
-import 'package:ditonton/common/state_enum.dart';
+import 'package:ditonton/common/ui_state.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mockito/annotations.dart';
 import 'package:mockito/mockito.dart';
@@ -70,9 +71,9 @@ void main() {
 
   void _arrangeUsecase() {
     when(mockGetMovieDetail.execute(tId))
-        .thenAnswer((_) async => Right(testMovieDetail));
+        .thenAnswer((_) async => SuccessResult(testMovieDetail));
     when(mockGetMovieRecommendations.execute(tId))
-        .thenAnswer((_) async => Right(tMovies));
+        .thenAnswer((_) async => SuccessResult(tMovies));
   }
 
   group('Get Movie Detail', () {
@@ -92,7 +93,7 @@ void main() {
       // act
       provider.fetchMovieDetail(tId);
       // assert
-      expect(provider.movieState, requestState.Loading);
+      expect(provider.movieUiState, isA<UiLoading<MovieDetail>>());
       expect(listenerCallCount, 1);
     });
 
@@ -102,7 +103,7 @@ void main() {
       // act
       await provider.fetchMovieDetail(tId);
       // assert
-      expect(provider.movieState, requestState.Loaded);
+      expect(provider.movieUiState, isA<UiLoaded<MovieDetail>>());
       expect(provider.movie, testMovieDetail);
       expect(listenerCallCount, 3);
     });
@@ -114,7 +115,7 @@ void main() {
       // act
       await provider.fetchMovieDetail(tId);
       // assert
-      expect(provider.movieState, requestState.Loaded);
+      expect(provider.movieUiState, isA<UiLoaded<MovieDetail>>());
       expect(provider.movieRecommendations, tMovies);
     });
   });
@@ -137,20 +138,20 @@ void main() {
       // act
       await provider.fetchMovieDetail(tId);
       // assert
-      expect(provider.recommendationState, requestState.Loaded);
+      expect(provider.recommendationUiState, isA<UiLoaded<List<Movie>>>());
       expect(provider.movieRecommendations, tMovies);
     });
 
     test('should update error message when request in successful', () async {
       // arrange
       when(mockGetMovieDetail.execute(tId))
-          .thenAnswer((_) async => Right(testMovieDetail));
+          .thenAnswer((_) async => SuccessResult(testMovieDetail));
       when(mockGetMovieRecommendations.execute(tId))
-          .thenAnswer((_) async => Left(ServerFailure('Failed')));
+          .thenAnswer((_) async => FailureResult(ServerFailure('Failed')));
       // act
       await provider.fetchMovieDetail(tId);
       // assert
-      expect(provider.recommendationState, requestState.Error);
+      expect(provider.recommendationUiState, isA<UiError<List<Movie>>>());
       expect(provider.message, 'Failed');
     });
   });
@@ -168,7 +169,7 @@ void main() {
     test('should execute save watchlist when function called', () async {
       // arrange
       when(mockSaveWatchlist.execute(testMovieDetail))
-          .thenAnswer((_) async => Right('Success'));
+          .thenAnswer((_) async => SuccessResult('Success'));
       when(mockGetWatchlistStatus.execute(testMovieDetail.id))
           .thenAnswer((_) async => true);
       // act
@@ -180,7 +181,7 @@ void main() {
     test('should execute remove watchlist when function called', () async {
       // arrange
       when(mockRemoveWatchlist.execute(testMovieDetail))
-          .thenAnswer((_) async => Right('Removed'));
+          .thenAnswer((_) async => SuccessResult('Removed'));
       when(mockGetWatchlistStatus.execute(testMovieDetail.id))
           .thenAnswer((_) async => false);
       // act
@@ -192,7 +193,7 @@ void main() {
     test('should update watchlist status when add watchlist success', () async {
       // arrange
       when(mockSaveWatchlist.execute(testMovieDetail))
-          .thenAnswer((_) async => Right('Added to Watchlist'));
+          .thenAnswer((_) async => SuccessResult('Added to Watchlist'));
       when(mockGetWatchlistStatus.execute(testMovieDetail.id))
           .thenAnswer((_) async => true);
       // act
@@ -207,7 +208,7 @@ void main() {
     test('should update watchlist message when add watchlist failed', () async {
       // arrange
       when(mockSaveWatchlist.execute(testMovieDetail))
-          .thenAnswer((_) async => Left(DatabaseFailure('Failed')));
+          .thenAnswer((_) async => FailureResult(DatabaseFailure('Failed')));
       when(mockGetWatchlistStatus.execute(testMovieDetail.id))
           .thenAnswer((_) async => false);
       // act
@@ -221,14 +222,14 @@ void main() {
   group('on Error', () {
     test('should return error when data is unsuccessful', () async {
       // arrange
-      when(mockGetMovieDetail.execute(tId))
-          .thenAnswer((_) async => Left(ServerFailure('Server Failure')));
+      when(mockGetMovieDetail.execute(tId)).thenAnswer(
+          (_) async => FailureResult(ServerFailure('Server Failure')));
       when(mockGetMovieRecommendations.execute(tId))
-          .thenAnswer((_) async => Right(tMovies));
+          .thenAnswer((_) async => SuccessResult(tMovies));
       // act
       await provider.fetchMovieDetail(tId);
       // assert
-      expect(provider.movieState, requestState.Error);
+      expect(provider.movieUiState, isA<UiError<MovieDetail>>());
       expect(provider.message, 'Server Failure');
       expect(listenerCallCount, 2);
     });

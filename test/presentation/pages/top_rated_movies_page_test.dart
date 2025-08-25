@@ -1,4 +1,4 @@
-import 'package:ditonton/common/state_enum.dart';
+import 'package:ditonton/common/ui_state.dart';
 import 'package:ditonton/domain/entities/movie.dart';
 import 'package:ditonton/presentation/pages/top_rated_movies_page.dart';
 import 'package:ditonton/presentation/provider/top_rated_movies_notifier.dart';
@@ -29,7 +29,7 @@ void main() {
 
   testWidgets('Page should display progress bar when loading',
       (WidgetTester tester) async {
-    when(mockNotifier.state).thenReturn(requestState.Loading);
+    when(mockNotifier.uiState).thenReturn(const UiLoading<List<Movie>>());
 
     final progressFinder = find.byType(CircularProgressIndicator);
     final centerFinder = find.byType(Center);
@@ -42,8 +42,7 @@ void main() {
 
   testWidgets('Page should display when data is loaded',
       (WidgetTester tester) async {
-    when(mockNotifier.state).thenReturn(requestState.Loaded);
-    when(mockNotifier.movies).thenReturn(<Movie>[]);
+    when(mockNotifier.uiState).thenReturn(const UiLoaded<List<Movie>>(<Movie>[]));
 
     final listViewFinder = find.byType(ListView);
 
@@ -54,8 +53,7 @@ void main() {
 
   testWidgets('Page should display text with message when Error',
       (WidgetTester tester) async {
-    when(mockNotifier.state).thenReturn(requestState.Error);
-    when(mockNotifier.message).thenReturn('Error message');
+    when(mockNotifier.uiState).thenReturn(const UiError<List<Movie>>('Error message'));
 
     final textFinder = find.byKey(Key('error_message'));
 

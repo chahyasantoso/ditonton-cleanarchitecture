@@ -1,6 +1,6 @@
-import 'package:dartz/dartz.dart';
+import 'package:ditonton/common/result.dart';
 import 'package:ditonton/common/failure.dart';
-import 'package:ditonton/common/state_enum.dart';
+import 'package:ditonton/common/ui_state.dart';
 import 'package:ditonton/domain/entities/tv_series.dart';
 import 'package:ditonton/domain/usecases/get_popular_tvseries.dart';
 import 'package:ditonton/presentation/provider/popular_tvseries_notifier.dart';
@@ -9,7 +9,6 @@ import 'package:mockito/annotations.dart';
 import 'package:mockito/mockito.dart';
 
 import 'popular_tvseries_notifier_test.mocks.dart';
-
 
 @GenerateMocks([GetPopularTVSeries])
 void main() {
@@ -45,34 +44,35 @@ void main() {
   test('should change state to loading when usecase is called', () async {
     // arrange
     when(mockGetPopularTVSeries.execute())
-        .thenAnswer((_) async => Right(tTVSeriesList));
+        .thenAnswer((_) async => SuccessResult(tTVSeriesList));
     // act
     notifier.fetchPopularTVSeries();
     // assert
-    expect(notifier.state, requestState.Loading);
+    expect(notifier.uiState, isA<UiLoading<List<TVSeries>>>());
     expect(listenerCallCount, 1);
   });
 
-  test('should change TVSeries data when data is gotten successfully', () async {
+  test('should change TVSeries data when data is gotten successfully',
+      () async {
     // arrange
     when(mockGetPopularTVSeries.execute())
-        .thenAnswer((_) async => Right(tTVSeriesList));
+        .thenAnswer((_) async => SuccessResult(tTVSeriesList));
     // act
     await notifier.fetchPopularTVSeries();
     // assert
-    expect(notifier.state, requestState.Loaded);
+    expect(notifier.uiState, isA<UiLoaded<List<TVSeries>>>());
     expect(notifier.tvSeries, tTVSeriesList);
     expect(listenerCallCount, 2);
   });
 
   test('should return error when data is unsuccessful', () async {
     // arrange
-    when(mockGetPopularTVSeries.execute())
-        .thenAnswer((_) async => Left(ServerFailure('Server Failure')));
+    when(mockGetPopularTVSeries.execute()).thenAnswer(
+        (_) async => FailureResult(ServerFailure('Server Failure')));
     // act
     await notifier.fetchPopularTVSeries();
     // assert
-    expect(notifier.state, requestState.Error);
+    expect(notifier.uiState, isA<UiError<List<TVSeries>>>());
     expect(notifier.message, 'Server Failure');
     expect(listenerCallCount, 2);
   });

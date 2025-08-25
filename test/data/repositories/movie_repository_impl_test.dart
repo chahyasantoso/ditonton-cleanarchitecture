@@ -1,6 +1,6 @@
 import 'dart:io';
 
-import 'package:dartz/dartz.dart';
+import 'package:ditonton/common/result.dart';
 import 'package:ditonton/data/models/genre_model.dart';
 import 'package:ditonton/data/models/movie_detail_model.dart';
 import 'package:ditonton/data/models/movie_model.dart';
@@ -10,7 +10,9 @@ import 'package:ditonton/data/repositories/movie_repository_impl.dart';
 import 'package:ditonton/common/exception.dart';
 import 'package:ditonton/common/failure.dart';
 import 'package:ditonton/domain/entities/movie.dart';
+import 'package:ditonton/domain/entities/movie_detail.dart';
 import 'package:ditonton/domain/entities/tv_series.dart';
+import 'package:ditonton/domain/entities/tv_series_detail.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mockito/mockito.dart';
 
@@ -71,7 +73,7 @@ void main() {
     id: 557,
     originalTitle: 'Spider-Man',
     overview:
-    'After being bitten by a genetically altered spider, nerdy high school student Peter Parker is endowed with amazing powers to become the Amazing superhero known as Spider-Man.',
+        'After being bitten by a genetically altered spider, nerdy high school student Peter Parker is endowed with amazing powers to become the Amazing superhero known as Spider-Man.',
     popularity: 60.441,
     posterPath: '/rweIrveL43TaxUN0akQEaAXL6x0.jpg',
     releaseDate: '2002-05-01',
@@ -86,7 +88,7 @@ void main() {
     id: 557,
     originalTitle: 'Spider-Man',
     overview:
-    'After being bitten by a genetically altered spider, nerdy high school student Peter Parker is endowed with amazing powers to become the Amazing superhero known as Spider-Man.',
+        'After being bitten by a genetically altered spider, nerdy high school student Peter Parker is endowed with amazing powers to become the Amazing superhero known as Spider-Man.',
     popularity: 60.441,
     posterPath: '/rweIrveL43TaxUN0akQEaAXL6x0.jpg',
     releaseDate: '2002-05-01',
@@ -112,8 +114,8 @@ void main() {
       final result = await repository.getNowPlayingMovies();
       // assert
       verify(mockRemoteDataSource.getNowPlayingMovies());
-      /* workaround to test List in Right. Issue: https://github.com/spebbe/dartz/issues/80 */
-      final resultList = result.getOrElse(() => []);
+      expect(result, isA<SuccessResult<List<Movie>>>());
+      final resultList = (result as SuccessResult<List<Movie>>).data;
       expect(resultList, tMovieList);
     });
 
@@ -127,7 +129,8 @@ void main() {
       final result = await repository.getNowPlayingMovies();
       // assert
       verify(mockRemoteDataSource.getNowPlayingMovies());
-      expect(result, equals(Left(ServerFailure(''))));
+      expect(result, isA<FailureResult>());
+      expect((result as FailureResult).failure, equals(ServerFailure('')));
     });
 
     test(
@@ -140,53 +143,56 @@ void main() {
       final result = await repository.getNowPlayingMovies();
       // assert
       verify(mockRemoteDataSource.getNowPlayingMovies());
-      expect(result,
-          equals(Left(ConnectionFailure('Failed to connect to the network'))));
+      expect(result, isA<FailureResult>());
+      expect((result as FailureResult).failure,
+          equals(ConnectionFailure('Failed to connect to the network')));
     });
   });
 
   group('Airing Today TVSeries', () {
     test(
         'should return remote data when the call to remote data source is successful',
-            () async {
-          // arrange
-          when(mockRemoteDataSource.getAiringTodayTVSeries())
-              .thenAnswer((_) async => tTVSeriesModelList);
-          // act
-          final result = await repository.getAiringTodayTVSeries();
-          // assert
-          verify(mockRemoteDataSource.getAiringTodayTVSeries());
-          /* workaround to test List in Right. Issue: https://github.com/spebbe/dartz/issues/80 */
-          final resultList = result.getOrElse(() => []);
-          expect(resultList, tTVSeriesList);
-        });
+        () async {
+      // arrange
+      when(mockRemoteDataSource.getAiringTodayTVSeries())
+          .thenAnswer((_) async => tTVSeriesModelList);
+      // act
+      final result = await repository.getAiringTodayTVSeries();
+      // assert
+      verify(mockRemoteDataSource.getAiringTodayTVSeries());
+      expect(result, isA<SuccessResult<List<TVSeries>>>());
+      final resultList = (result as SuccessResult<List<TVSeries>>).data;
+      expect(resultList, tTVSeriesList);
+    });
 
     test(
         'should return server failure when the call to remote data source is unsuccessful',
-            () async {
-          // arrange
-          when(mockRemoteDataSource.getAiringTodayTVSeries())
-              .thenThrow(ServerException());
-          // act
-          final result = await repository.getAiringTodayTVSeries();
-          // assert
-          verify(mockRemoteDataSource.getAiringTodayTVSeries());
-          expect(result, equals(Left(ServerFailure(''))));
-        });
+        () async {
+      // arrange
+      when(mockRemoteDataSource.getAiringTodayTVSeries())
+          .thenThrow(ServerException());
+      // act
+      final result = await repository.getAiringTodayTVSeries();
+      // assert
+      verify(mockRemoteDataSource.getAiringTodayTVSeries());
+      expect(result, isA<FailureResult>());
+      expect((result as FailureResult).failure, equals(ServerFailure('')));
+    });
 
     test(
         'should return connection failure when the device is not connected to internet',
-            () async {
-          // arrange
-          when(mockRemoteDataSource.getAiringTodayTVSeries())
-              .thenThrow(SocketException('Failed to connect to the network'));
-          // act
-          final result = await repository.getAiringTodayTVSeries();
-          // assert
-          verify(mockRemoteDataSource.getAiringTodayTVSeries());
-          expect(result,
-              equals(Left(ConnectionFailure('Failed to connect to the network'))));
-        });
+        () async {
+      // arrange
+      when(mockRemoteDataSource.getAiringTodayTVSeries())
+          .thenThrow(SocketException('Failed to connect to the network'));
+      // act
+      final result = await repository.getAiringTodayTVSeries();
+      // assert
+      verify(mockRemoteDataSource.getAiringTodayTVSeries());
+      expect(result, isA<FailureResult>());
+      expect((result as FailureResult).failure,
+          equals(ConnectionFailure('Failed to connect to the network')));
+    });
   });
 
   group('Popular Movies', () {
@@ -198,8 +204,8 @@ void main() {
       // act
       final result = await repository.getPopularMovies();
       // assert
-      /* workaround to test List in Right. Issue: https://github.com/spebbe/dartz/issues/80 */
-      final resultList = result.getOrElse(() => []);
+      expect(result, isA<SuccessResult<List<Movie>>>());
+      final resultList = (result as SuccessResult<List<Movie>>).data;
       expect(resultList, tMovieList);
     });
 
@@ -212,7 +218,8 @@ void main() {
       // act
       final result = await repository.getPopularMovies();
       // assert
-      expect(result, Left(ServerFailure('')));
+      expect(result, isA<FailureResult>());
+      expect((result as FailureResult).failure, equals(ServerFailure('')));
     });
 
     test(
@@ -224,49 +231,52 @@ void main() {
       // act
       final result = await repository.getPopularMovies();
       // assert
-      expect(
-          result, Left(ConnectionFailure('Failed to connect to the network')));
+      expect(result, isA<FailureResult>());
+      expect((result as FailureResult).failure,
+          equals(ConnectionFailure('Failed to connect to the network')));
     });
   });
 
   group('Popular TVSeries', () {
     test('should return tv series list when call to data source is success',
-            () async {
-          // arrange
-          when(mockRemoteDataSource.getPopularTVSeries())
-              .thenAnswer((_) async => tTVSeriesModelList);
-          // act
-          final result = await repository.getPopularTVSeries();
-          // assert
-          /* workaround to test List in Right. Issue: https://github.com/spebbe/dartz/issues/80 */
-          final resultList = result.getOrElse(() => []);
-          expect(resultList, tTVSeriesList);
-        });
+        () async {
+      // arrange
+      when(mockRemoteDataSource.getPopularTVSeries())
+          .thenAnswer((_) async => tTVSeriesModelList);
+      // act
+      final result = await repository.getPopularTVSeries();
+      // assert
+      expect(result, isA<SuccessResult<List<TVSeries>>>());
+      final resultList = (result as SuccessResult<List<TVSeries>>).data;
+      expect(resultList, tTVSeriesList);
+    });
 
     test(
         'should return server failure when call to data source is unsuccessful',
-            () async {
-          // arrange
-          when(mockRemoteDataSource.getPopularTVSeries())
-              .thenThrow(ServerException());
-          // act
-          final result = await repository.getPopularTVSeries();
-          // assert
-          expect(result, Left(ServerFailure('')));
-        });
+        () async {
+      // arrange
+      when(mockRemoteDataSource.getPopularTVSeries())
+          .thenThrow(ServerException());
+      // act
+      final result = await repository.getPopularTVSeries();
+      // assert
+      expect(result, isA<FailureResult>());
+      expect((result as FailureResult).failure, equals(ServerFailure('')));
+    });
 
     test(
         'should return connection failure when device is not connected to the internet',
-            () async {
-          // arrange
-          when(mockRemoteDataSource.getPopularTVSeries())
-              .thenThrow(SocketException('Failed to connect to the network'));
-          // act
-          final result = await repository.getPopularTVSeries();
-          // assert
-          expect(
-              result, Left(ConnectionFailure('Failed to connect to the network')));
-        });
+        () async {
+      // arrange
+      when(mockRemoteDataSource.getPopularTVSeries())
+          .thenThrow(SocketException('Failed to connect to the network'));
+      // act
+      final result = await repository.getPopularTVSeries();
+      // assert
+      expect(result, isA<FailureResult>());
+      expect((result as FailureResult).failure,
+          equals(ConnectionFailure('Failed to connect to the network')));
+    });
   });
 
   group('Top Rated Movies', () {
@@ -278,8 +288,8 @@ void main() {
       // act
       final result = await repository.getTopRatedMovies();
       // assert
-      /* workaround to test List in Right. Issue: https://github.com/spebbe/dartz/issues/80 */
-      final resultList = result.getOrElse(() => []);
+      expect(result, isA<SuccessResult<List<Movie>>>());
+      final resultList = (result as SuccessResult<List<Movie>>).data;
       expect(resultList, tMovieList);
     });
 
@@ -291,7 +301,8 @@ void main() {
       // act
       final result = await repository.getTopRatedMovies();
       // assert
-      expect(result, Left(ServerFailure('')));
+      expect(result, isA<FailureResult>());
+      expect((result as FailureResult).failure, equals(ServerFailure('')));
     });
 
     test(
@@ -303,48 +314,51 @@ void main() {
       // act
       final result = await repository.getTopRatedMovies();
       // assert
-      expect(
-          result, Left(ConnectionFailure('Failed to connect to the network')));
+      expect(result, isA<FailureResult>());
+      expect((result as FailureResult).failure,
+          equals(ConnectionFailure('Failed to connect to the network')));
     });
   });
 
   group('Top Rated TVSeries', () {
     test('should return tv series list when call to data source is successful',
-            () async {
-          // arrange
-          when(mockRemoteDataSource.getTopRatedTVSeries())
-              .thenAnswer((_) async => tTVSeriesModelList);
-          // act
-          final result = await repository.getTopRatedTVSeries();
-          // assert
-          /* workaround to test List in Right. Issue: https://github.com/spebbe/dartz/issues/80 */
-          final resultList = result.getOrElse(() => []);
-          expect(resultList, tTVSeriesList);
-        });
+        () async {
+      // arrange
+      when(mockRemoteDataSource.getTopRatedTVSeries())
+          .thenAnswer((_) async => tTVSeriesModelList);
+      // act
+      final result = await repository.getTopRatedTVSeries();
+      // assert
+      expect(result, isA<SuccessResult<List<TVSeries>>>());
+      final resultList = (result as SuccessResult<List<TVSeries>>).data;
+      expect(resultList, tTVSeriesList);
+    });
 
     test('should return ServerFailure when call to data source is unsuccessful',
-            () async {
-          // arrange
-          when(mockRemoteDataSource.getTopRatedTVSeries())
-              .thenThrow(ServerException());
-          // act
-          final result = await repository.getTopRatedTVSeries();
-          // assert
-          expect(result, Left(ServerFailure('')));
-        });
+        () async {
+      // arrange
+      when(mockRemoteDataSource.getTopRatedTVSeries())
+          .thenThrow(ServerException());
+      // act
+      final result = await repository.getTopRatedTVSeries();
+      // assert
+      expect(result, isA<FailureResult>());
+      expect((result as FailureResult).failure, equals(ServerFailure('')));
+    });
 
     test(
         'should return ConnectionFailure when device is not connected to the internet',
-            () async {
-          // arrange
-          when(mockRemoteDataSource.getTopRatedTVSeries())
-              .thenThrow(SocketException('Failed to connect to the network'));
-          // act
-          final result = await repository.getTopRatedTVSeries();
-          // assert
-          expect(
-              result, Left(ConnectionFailure('Failed to connect to the network')));
-        });
+        () async {
+      // arrange
+      when(mockRemoteDataSource.getTopRatedTVSeries())
+          .thenThrow(SocketException('Failed to connect to the network'));
+      // act
+      final result = await repository.getTopRatedTVSeries();
+      // assert
+      expect(result, isA<FailureResult>());
+      expect((result as FailureResult).failure,
+          equals(ConnectionFailure('Failed to connect to the network')));
+    });
   });
 
   group('Get Movie Detail', () {
@@ -383,7 +397,9 @@ void main() {
       final result = await repository.getMovieDetail(tId);
       // assert
       verify(mockRemoteDataSource.getMovieDetail(tId));
-      expect(result, equals(Right(testMovieDetail)));
+      expect(result, isA<SuccessResult<MovieDetail>>());
+      expect(
+          (result as SuccessResult<MovieDetail>).data, equals(testMovieDetail));
     });
 
     test(
@@ -396,7 +412,8 @@ void main() {
       final result = await repository.getMovieDetail(tId);
       // assert
       verify(mockRemoteDataSource.getMovieDetail(tId));
-      expect(result, equals(Left(ServerFailure(''))));
+      expect(result, isA<FailureResult>());
+      expect((result as FailureResult).failure, equals(ServerFailure('')));
     });
 
     test(
@@ -409,8 +426,9 @@ void main() {
       final result = await repository.getMovieDetail(tId);
       // assert
       verify(mockRemoteDataSource.getMovieDetail(tId));
-      expect(result,
-          equals(Left(ConnectionFailure('Failed to connect to the network'))));
+      expect(result, isA<FailureResult>());
+      expect((result as FailureResult).failure,
+          equals(ConnectionFailure('Failed to connect to the network')));
     });
   });
 
@@ -437,43 +455,47 @@ void main() {
 
     test(
         'should return TVSeries data when the call to remote data source is successful',
-            () async {
-          // arrange
-          when(mockRemoteDataSource.getTVSeriesDetail(tId))
-              .thenAnswer((_) async => tTVSeriesResponse);
-          // act
-          final result = await repository.getTVSeriesDetail(tId);
-          // assert
-          verify(mockRemoteDataSource.getTVSeriesDetail(tId));
-          expect(result, equals(Right(testTVSeriesDetail)));
-        });
+        () async {
+      // arrange
+      when(mockRemoteDataSource.getTVSeriesDetail(tId))
+          .thenAnswer((_) async => tTVSeriesResponse);
+      // act
+      final result = await repository.getTVSeriesDetail(tId);
+      // assert
+      verify(mockRemoteDataSource.getTVSeriesDetail(tId));
+      expect(result, isA<SuccessResult<TVSeriesDetail>>());
+      expect((result as SuccessResult<TVSeriesDetail>).data,
+          equals(testTVSeriesDetail));
+    });
 
     test(
         'should return Server Failure when the call to remote data source is unsuccessful',
-            () async {
-          // arrange
-          when(mockRemoteDataSource.getTVSeriesDetail(tId))
-              .thenThrow(ServerException());
-          // act
-          final result = await repository.getTVSeriesDetail(tId);
-          // assert
-          verify(mockRemoteDataSource.getTVSeriesDetail(tId));
-          expect(result, equals(Left(ServerFailure(''))));
-        });
+        () async {
+      // arrange
+      when(mockRemoteDataSource.getTVSeriesDetail(tId))
+          .thenThrow(ServerException());
+      // act
+      final result = await repository.getTVSeriesDetail(tId);
+      // assert
+      verify(mockRemoteDataSource.getTVSeriesDetail(tId));
+      expect(result, isA<FailureResult>());
+      expect((result as FailureResult).failure, equals(ServerFailure('')));
+    });
 
     test(
         'should return connection failure when the device is not connected to internet',
-            () async {
-          // arrange
-          when(mockRemoteDataSource.getTVSeriesDetail(tId))
-              .thenThrow(SocketException('Failed to connect to the network'));
-          // act
-          final result = await repository.getTVSeriesDetail(tId);
-          // assert
-          verify(mockRemoteDataSource.getTVSeriesDetail(tId));
-          expect(result,
-              equals(Left(ConnectionFailure('Failed to connect to the network'))));
-        });
+        () async {
+      // arrange
+      when(mockRemoteDataSource.getTVSeriesDetail(tId))
+          .thenThrow(SocketException('Failed to connect to the network'));
+      // act
+      final result = await repository.getTVSeriesDetail(tId);
+      // assert
+      verify(mockRemoteDataSource.getTVSeriesDetail(tId));
+      expect(result, isA<FailureResult>());
+      expect((result as FailureResult).failure,
+          equals(ConnectionFailure('Failed to connect to the network')));
+    });
   });
 
   group('Get Movie Recommendations', () {
@@ -489,8 +511,8 @@ void main() {
       final result = await repository.getMovieRecommendations(tId);
       // assert
       verify(mockRemoteDataSource.getMovieRecommendations(tId));
-      /* workaround to test List in Right. Issue: https://github.com/spebbe/dartz/issues/80 */
-      final resultList = result.getOrElse(() => []);
+      expect(result, isA<SuccessResult<List<Movie>>>());
+      final resultList = (result as SuccessResult<List<Movie>>).data;
       expect(resultList, equals(tMovieList));
     });
 
@@ -502,9 +524,10 @@ void main() {
           .thenThrow(ServerException());
       // act
       final result = await repository.getMovieRecommendations(tId);
-      // assertbuild runner
+      // assert
       verify(mockRemoteDataSource.getMovieRecommendations(tId));
-      expect(result, equals(Left(ServerFailure(''))));
+      expect(result, isA<FailureResult>());
+      expect((result as FailureResult).failure, equals(ServerFailure('')));
     });
 
     test(
@@ -517,8 +540,9 @@ void main() {
       final result = await repository.getMovieRecommendations(tId);
       // assert
       verify(mockRemoteDataSource.getMovieRecommendations(tId));
-      expect(result,
-          equals(Left(ConnectionFailure('Failed to connect to the network'))));
+      expect(result, isA<FailureResult>());
+      expect((result as FailureResult).failure,
+          equals(ConnectionFailure('Failed to connect to the network')));
     });
   });
 
@@ -527,45 +551,47 @@ void main() {
     final tId = 1;
 
     test('should return data (movie list) when the call is successful',
-            () async {
-          // arrange
-          when(mockRemoteDataSource.getTVSeriesRecommendations(tId))
-              .thenAnswer((_) async => tTVSeriesList);
-          // act
-          final result = await repository.getTVSeriesRecommendations(tId);
-          // assert
-          verify(mockRemoteDataSource.getTVSeriesRecommendations(tId));
-          /* workaround to test List in Right. Issue: https://github.com/spebbe/dartz/issues/80 */
-          final resultList = result.getOrElse(() => []);
-          expect(resultList, equals(tTVSeriesList));
-        });
+        () async {
+      // arrange
+      when(mockRemoteDataSource.getTVSeriesRecommendations(tId))
+          .thenAnswer((_) async => tTVSeriesList);
+      // act
+      final result = await repository.getTVSeriesRecommendations(tId);
+      // assert
+      verify(mockRemoteDataSource.getTVSeriesRecommendations(tId));
+      expect(result, isA<SuccessResult<List<TVSeries>>>());
+      final resultList = (result as SuccessResult<List<TVSeries>>).data;
+      expect(resultList, equals(tTVSeriesList));
+    });
 
     test(
         'should return server failure when call to remote data source is unsuccessful',
-            () async {
-          // arrange
-          when(mockRemoteDataSource.getTVSeriesRecommendations(tId))
-              .thenThrow(ServerException());
-          // act
-          final result = await repository.getTVSeriesRecommendations(tId);
-          // assertbuild runner
-          verify(mockRemoteDataSource.getTVSeriesRecommendations(tId));
-          expect(result, equals(Left(ServerFailure(''))));
-        });
+        () async {
+      // arrange
+      when(mockRemoteDataSource.getTVSeriesRecommendations(tId))
+          .thenThrow(ServerException());
+      // act
+      final result = await repository.getTVSeriesRecommendations(tId);
+      // assert
+      verify(mockRemoteDataSource.getTVSeriesRecommendations(tId));
+      expect(result, isA<FailureResult>());
+      expect((result as FailureResult).failure, equals(ServerFailure('')));
+    });
 
     test(
         'should return connection failure when the device is not connected to the internet',
-            () async {
-          // arrange
-          when(mockRemoteDataSource.getTVSeriesRecommendations(tId))
-              .thenThrow(SocketException('Failed to connect to the network'));
-          // act
-          final result = await repository.getTVSeriesRecommendations(tId);
-          // assert
-          verify(mockRemoteDataSource.getTVSeriesRecommendations(tId));
-          expect(result,
-              equals(Left(ConnectionFailure('Failed to connect to the network'))));
-        });
+        () async {
+      // arrange
+      when(mockRemoteDataSource.getTVSeriesRecommendations(tId))
+          .thenThrow(SocketException('Failed to connect to the network'));
+      // act
+      final result = await repository.getTVSeriesRecommendations(tId);
+      // assert
+      verify(mockRemoteDataSource.getTVSeriesRecommendations(tId));
+      expect(result, isA<FailureResult>());
+      expect((result as FailureResult).failure,
+          equals(ConnectionFailure('Failed to connect to the network')));
+    });
   });
 
   group('Seach Movies', () {
@@ -579,8 +605,8 @@ void main() {
       // act
       final result = await repository.searchMovies(tQuery);
       // assert
-      /* workaround to test List in Right. Issue: https://github.com/spebbe/dartz/issues/80 */
-      final resultList = result.getOrElse(() => []);
+      expect(result, isA<SuccessResult<List<Movie>>>());
+      final resultList = (result as SuccessResult<List<Movie>>).data;
       expect(resultList, tMovieList);
     });
 
@@ -592,7 +618,8 @@ void main() {
       // act
       final result = await repository.searchMovies(tQuery);
       // assert
-      expect(result, Left(ServerFailure('')));
+      expect(result, isA<FailureResult>());
+      expect((result as FailureResult).failure, equals(ServerFailure('')));
     });
 
     test(
@@ -604,8 +631,9 @@ void main() {
       // act
       final result = await repository.searchMovies(tQuery);
       // assert
-      expect(
-          result, Left(ConnectionFailure('Failed to connect to the network')));
+      expect(result, isA<FailureResult>());
+      expect((result as FailureResult).failure,
+          equals(ConnectionFailure('Failed to connect to the network')));
     });
   });
 
@@ -613,41 +641,43 @@ void main() {
     final tQuery = 'spiderman';
 
     test('should return tv series list when call to data source is successful',
-            () async {
-          // arrange
-          when(mockRemoteDataSource.searchTVSeries(tQuery))
-              .thenAnswer((_) async => tTVSeriesModelList);
-          // act
-          final result = await repository.searchTVSeries(tQuery);
-          // assert
-          /* workaround to test List in Right. Issue: https://github.com/spebbe/dartz/issues/80 */
-          final resultList = result.getOrElse(() => []);
-          expect(resultList, tTVSeriesList);
-        });
+        () async {
+      // arrange
+      when(mockRemoteDataSource.searchTVSeries(tQuery))
+          .thenAnswer((_) async => tTVSeriesModelList);
+      // act
+      final result = await repository.searchTVSeries(tQuery);
+      // assert
+      expect(result, isA<SuccessResult<List<TVSeries>>>());
+      final resultList = (result as SuccessResult<List<TVSeries>>).data;
+      expect(resultList, tTVSeriesList);
+    });
 
     test('should return ServerFailure when call to data source is unsuccessful',
-            () async {
-          // arrange
-          when(mockRemoteDataSource.searchTVSeries(tQuery))
-              .thenThrow(ServerException());
-          // act
-          final result = await repository.searchTVSeries(tQuery);
-          // assert
-          expect(result, Left(ServerFailure('')));
-        });
+        () async {
+      // arrange
+      when(mockRemoteDataSource.searchTVSeries(tQuery))
+          .thenThrow(ServerException());
+      // act
+      final result = await repository.searchTVSeries(tQuery);
+      // assert
+      expect(result, isA<FailureResult>());
+      expect((result as FailureResult).failure, equals(ServerFailure('')));
+    });
 
     test(
         'should return ConnectionFailure when device is not connected to the internet',
-            () async {
-          // arrange
-          when(mockRemoteDataSource.searchTVSeries(tQuery))
-              .thenThrow(SocketException('Failed to connect to the network'));
-          // act
-          final result = await repository.searchTVSeries(tQuery);
-          // assert
-          expect(
-              result, Left(ConnectionFailure('Failed to connect to the network')));
-        });
+        () async {
+      // arrange
+      when(mockRemoteDataSource.searchTVSeries(tQuery))
+          .thenThrow(SocketException('Failed to connect to the network'));
+      // act
+      final result = await repository.searchTVSeries(tQuery);
+      // assert
+      expect(result, isA<FailureResult>());
+      expect((result as FailureResult).failure,
+          equals(ConnectionFailure('Failed to connect to the network')));
+    });
   });
 
   group('save watchlist movie', () {
@@ -658,7 +688,9 @@ void main() {
       // act
       final result = await repository.saveWatchlist(testMovieDetail);
       // assert
-      expect(result, Right('Added to Watchlist Movie'));
+      expect(result, isA<SuccessResult<String>>());
+      expect(
+          (result as SuccessResult<String>).data, 'Added to Watchlist Movie');
     });
 
     test('should return DatabaseFailure when saving unsuccessful', () async {
@@ -668,7 +700,9 @@ void main() {
       // act
       final result = await repository.saveWatchlist(testMovieDetail);
       // assert
-      expect(result, Left(DatabaseFailure('Failed to add watchlist Movie')));
+      expect(result, isA<FailureResult>());
+      expect((result as FailureResult).failure,
+          equals(DatabaseFailure('Failed to add watchlist Movie')));
     });
   });
 
@@ -680,7 +714,9 @@ void main() {
       // act
       final result = await repository.saveWatchlistTVSeries(testTVSeriesDetail);
       // assert
-      expect(result, Right('Added to Watchlist TVSeries'));
+      expect(result, isA<SuccessResult<String>>());
+      expect((result as SuccessResult<String>).data,
+          'Added to Watchlist TVSeries');
     });
 
     test('should return DatabaseFailure when saving unsuccessful', () async {
@@ -690,7 +726,9 @@ void main() {
       // act
       final result = await repository.saveWatchlistTVSeries(testTVSeriesDetail);
       // assert
-      expect(result, Left(DatabaseFailure('Failed to add watchlist TVSeries')));
+      expect(result, isA<FailureResult>());
+      expect((result as FailureResult).failure,
+          equals(DatabaseFailure('Failed to add watchlist TVSeries')));
     });
   });
 
@@ -702,7 +740,9 @@ void main() {
       // act
       final result = await repository.removeWatchlist(testMovieDetail);
       // assert
-      expect(result, Right('Removed from watchlist Movie'));
+      expect(result, isA<SuccessResult<String>>());
+      expect((result as SuccessResult<String>).data,
+          'Removed from watchlist Movie');
     });
 
     test('should return DatabaseFailure when remove unsuccessful', () async {
@@ -712,7 +752,9 @@ void main() {
       // act
       final result = await repository.removeWatchlist(testMovieDetail);
       // assert
-      expect(result, Left(DatabaseFailure('Failed to remove watchlist Movie')));
+      expect(result, isA<FailureResult>());
+      expect((result as FailureResult).failure,
+          equals(DatabaseFailure('Failed to remove watchlist Movie')));
     });
   });
 
@@ -722,9 +764,12 @@ void main() {
       when(mockLocalDataSource.removeWatchlist(testTVSeriesTable))
           .thenAnswer((_) async => 'Removed from watchlist TVSeries');
       // act
-      final result = await repository.removeWatchlistTVSeries(testTVSeriesDetail);
+      final result =
+          await repository.removeWatchlistTVSeries(testTVSeriesDetail);
       // assert
-      expect(result, Right('Removed from watchlist TVSeries'));
+      expect(result, isA<SuccessResult<String>>());
+      expect((result as SuccessResult<String>).data,
+          'Removed from watchlist TVSeries');
     });
 
     test('should return DatabaseFailure when remove unsuccessful', () async {
@@ -732,9 +777,12 @@ void main() {
       when(mockLocalDataSource.removeWatchlist(testTVSeriesTable))
           .thenThrow(DatabaseException('Failed to remove watchlist TVSeries'));
       // act
-      final result = await repository.removeWatchlistTVSeries(testTVSeriesDetail);
+      final result =
+          await repository.removeWatchlistTVSeries(testTVSeriesDetail);
       // assert
-      expect(result, Left(DatabaseFailure('Failed to remove watchlist TVSeries')));
+      expect(result, isA<FailureResult>());
+      expect((result as FailureResult).failure,
+          equals(DatabaseFailure('Failed to remove watchlist TVSeries')));
     });
   });
 
@@ -758,7 +806,8 @@ void main() {
       // act
       final result = await repository.getWatchlistMovies();
       // assert
-      final resultList = result.getOrElse(() => []);
+      expect(result, isA<SuccessResult<List<Movie>>>());
+      final resultList = (result as SuccessResult<List<Movie>>).data;
       expect(resultList, [testWatchlistMovie]);
     });
   });
@@ -771,7 +820,8 @@ void main() {
       // act
       final result = await repository.getWatchlistTVSeries();
       // assert
-      final resultList = result.getOrElse(() => []);
+      expect(result, isA<SuccessResult<List<TVSeries>>>());
+      final resultList = (result as SuccessResult<List<TVSeries>>).data;
       expect(resultList, [testWatchlistTVSeries]);
     });
   });

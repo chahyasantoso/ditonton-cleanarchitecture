@@ -1,6 +1,6 @@
-import 'package:dartz/dartz.dart';
+import 'package:ditonton/common/result.dart';
 import 'package:ditonton/common/failure.dart';
-import 'package:ditonton/common/state_enum.dart';
+import 'package:ditonton/common/ui_state.dart';
 import 'package:ditonton/domain/entities/tv_series.dart';
 import 'package:ditonton/domain/usecases/get_top_rated_tvseries.dart';
 import 'package:ditonton/presentation/provider/top_rated_tvseries_notifier.dart';
@@ -44,22 +44,22 @@ void main() {
   test('should change state to loading when usecase is called', () async {
     // arrange
     when(mockGetTopRatedTVSeries.execute())
-        .thenAnswer((_) async => Right(tTVSeriesList));
+        .thenAnswer((_) async => SuccessResult(tTVSeriesList));
     // act
     notifier.fetchTopRatedTVSeries();
     // assert
-    expect(notifier.state, requestState.Loading);
+    expect(notifier.uiState, isA<UiLoading<List<TVSeries>>>());
     expect(listenerCallCount, 1);
   });
 
   test('should change movies data when data is gotten successfully', () async {
     // arrange
     when(mockGetTopRatedTVSeries.execute())
-        .thenAnswer((_) async => Right(tTVSeriesList));
+        .thenAnswer((_) async => SuccessResult(tTVSeriesList));
     // act
     await notifier.fetchTopRatedTVSeries();
     // assert
-    expect(notifier.state, requestState.Loaded);
+    expect(notifier.uiState, isA<UiLoaded<List<TVSeries>>>());
     expect(notifier.tvSeries, tTVSeriesList);
     expect(listenerCallCount, 2);
   });
@@ -67,11 +67,11 @@ void main() {
   test('should return error when data is unsuccessful', () async {
     // arrange
     when(mockGetTopRatedTVSeries.execute())
-        .thenAnswer((_) async => Left(ServerFailure('Server Failure')));
+        .thenAnswer((_) async => FailureResult(ServerFailure('Server Failure')));
     // act
     await notifier.fetchTopRatedTVSeries();
     // assert
-    expect(notifier.state, requestState.Error);
+    expect(notifier.uiState, isA<UiError<List<TVSeries>>>());
     expect(notifier.message, 'Server Failure');
     expect(listenerCallCount, 2);
   });

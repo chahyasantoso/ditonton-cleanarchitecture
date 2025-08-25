@@ -1,11 +1,11 @@
-import 'package:dartz/dartz.dart';
+import 'package:ditonton/common/result.dart';
 import 'package:ditonton/domain/entities/movie.dart';
 import 'package:ditonton/domain/usecases/get_now_playing_movies.dart';
 import 'package:ditonton/common/failure.dart';
 import 'package:ditonton/domain/usecases/get_popular_movies.dart';
 import 'package:ditonton/domain/usecases/get_top_rated_movies.dart';
 import 'package:ditonton/presentation/provider/movie_list_notifier.dart';
-import 'package:ditonton/common/state_enum.dart';
+import 'package:ditonton/common/ui_state.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mockito/annotations.dart';
 import 'package:mockito/mockito.dart';
@@ -53,13 +53,13 @@ void main() {
 
   group('now playing movies', () {
     test('initialState should be Empty', () {
-      expect(provider.nowPlayingState, equals(requestState.Empty));
+      expect(provider.nowPlayingUiState, isA<UiInitial<List<Movie>>>());
     });
 
     test('should get data from the usecase', () async {
       // arrange
       when(mockGetNowPlayingMovies.execute())
-          .thenAnswer((_) async => Right(tMovieList));
+          .thenAnswer((_) async => SuccessResult(tMovieList));
       // act
       provider.fetchNowPlayingMovies();
       // assert
@@ -69,21 +69,21 @@ void main() {
     test('should change state to Loading when usecase is called', () {
       // arrange
       when(mockGetNowPlayingMovies.execute())
-          .thenAnswer((_) async => Right(tMovieList));
+          .thenAnswer((_) async => SuccessResult(tMovieList));
       // act
       provider.fetchNowPlayingMovies();
       // assert
-      expect(provider.nowPlayingState, requestState.Loading);
+      expect(provider.nowPlayingUiState, isA<UiLoading<List<Movie>>>());
     });
 
     test('should change movies when data is gotten successfully', () async {
       // arrange
       when(mockGetNowPlayingMovies.execute())
-          .thenAnswer((_) async => Right(tMovieList));
+          .thenAnswer((_) async => SuccessResult(tMovieList));
       // act
       await provider.fetchNowPlayingMovies();
       // assert
-      expect(provider.nowPlayingState, requestState.Loaded);
+      expect(provider.nowPlayingUiState, isA<UiLoaded<List<Movie>>>());
       expect(provider.nowPlayingMovies, tMovieList);
       expect(listenerCallCount, 2);
     });
@@ -91,11 +91,11 @@ void main() {
     test('should return error when data is unsuccessful', () async {
       // arrange
       when(mockGetNowPlayingMovies.execute())
-          .thenAnswer((_) async => Left(ServerFailure('Server Failure')));
+          .thenAnswer((_) async => FailureResult(ServerFailure('Server Failure')));
       // act
       await provider.fetchNowPlayingMovies();
       // assert
-      expect(provider.nowPlayingState, requestState.Error);
+      expect(provider.nowPlayingUiState, isA<UiError<List<Movie>>>());
       expect(provider.message, 'Server Failure');
       expect(listenerCallCount, 2);
     });
@@ -105,11 +105,11 @@ void main() {
     test('should change state to loading when usecase is called', () async {
       // arrange
       when(mockGetPopularMovies.execute())
-          .thenAnswer((_) async => Right(tMovieList));
+          .thenAnswer((_) async => SuccessResult(tMovieList));
       // act
       provider.fetchPopularMovies();
       // assert
-      expect(provider.popularMoviesState, requestState.Loading);
+      expect(provider.popularUiState, isA<UiLoading<List<Movie>>>());
       // verify(provider.setState(requestState.Loading));
     });
 
@@ -117,11 +117,11 @@ void main() {
         () async {
       // arrange
       when(mockGetPopularMovies.execute())
-          .thenAnswer((_) async => Right(tMovieList));
+          .thenAnswer((_) async => SuccessResult(tMovieList));
       // act
       await provider.fetchPopularMovies();
       // assert
-      expect(provider.popularMoviesState, requestState.Loaded);
+      expect(provider.popularUiState, isA<UiLoaded<List<Movie>>>());
       expect(provider.popularMovies, tMovieList);
       expect(listenerCallCount, 2);
     });
@@ -129,11 +129,11 @@ void main() {
     test('should return error when data is unsuccessful', () async {
       // arrange
       when(mockGetPopularMovies.execute())
-          .thenAnswer((_) async => Left(ServerFailure('Server Failure')));
+          .thenAnswer((_) async => FailureResult(ServerFailure('Server Failure')));
       // act
       await provider.fetchPopularMovies();
       // assert
-      expect(provider.popularMoviesState, requestState.Error);
+      expect(provider.popularUiState, isA<UiError<List<Movie>>>());
       expect(provider.message, 'Server Failure');
       expect(listenerCallCount, 2);
     });
@@ -143,22 +143,22 @@ void main() {
     test('should change state to loading when usecase is called', () async {
       // arrange
       when(mockGetTopRatedMovies.execute())
-          .thenAnswer((_) async => Right(tMovieList));
+          .thenAnswer((_) async => SuccessResult(tMovieList));
       // act
       provider.fetchTopRatedMovies();
       // assert
-      expect(provider.topRatedMoviesState, requestState.Loading);
+      expect(provider.topRatedUiState, isA<UiLoading<List<Movie>>>());
     });
 
     test('should change movies data when data is gotten successfully',
         () async {
       // arrange
       when(mockGetTopRatedMovies.execute())
-          .thenAnswer((_) async => Right(tMovieList));
+          .thenAnswer((_) async => SuccessResult(tMovieList));
       // act
       await provider.fetchTopRatedMovies();
       // assert
-      expect(provider.topRatedMoviesState, requestState.Loaded);
+      expect(provider.topRatedUiState, isA<UiLoaded<List<Movie>>>());
       expect(provider.topRatedMovies, tMovieList);
       expect(listenerCallCount, 2);
     });
@@ -166,11 +166,11 @@ void main() {
     test('should return error when data is unsuccessful', () async {
       // arrange
       when(mockGetTopRatedMovies.execute())
-          .thenAnswer((_) async => Left(ServerFailure('Server Failure')));
+          .thenAnswer((_) async => FailureResult(ServerFailure('Server Failure')));
       // act
       await provider.fetchTopRatedMovies();
       // assert
-      expect(provider.topRatedMoviesState, requestState.Error);
+      expect(provider.topRatedUiState, isA<UiError<List<Movie>>>());
       expect(provider.message, 'Server Failure');
       expect(listenerCallCount, 2);
     });

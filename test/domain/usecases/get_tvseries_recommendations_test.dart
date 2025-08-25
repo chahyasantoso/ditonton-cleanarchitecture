@@ -1,4 +1,4 @@
-import 'package:dartz/dartz.dart';
+import 'package:ditonton/common/result.dart';
 import 'package:ditonton/domain/entities/tv_series.dart';
 import 'package:ditonton/domain/usecases/get_tv_series_recommendations.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -22,10 +22,11 @@ void main() {
           () async {
         // arrange
         when(mockMovieRepository.getTVSeriesRecommendations(tId))
-            .thenAnswer((_) async => Right(tTVSeries));
+            .thenAnswer((_) async => SuccessResult(tTVSeries));
         // act
         final result = await usecase.execute(tId);
         // assert
-        expect(result, Right(tTVSeries));
+        expect(result, isA<SuccessResult<List<TVSeries>>>());
+        expect((result as SuccessResult<List<TVSeries>>).data, tTVSeries);
       });
 }

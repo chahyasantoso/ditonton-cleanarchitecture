@@ -1,4 +1,4 @@
-import 'package:dartz/dartz.dart';
+import 'package:ditonton/common/result.dart';
 import 'package:ditonton/domain/entities/tv_series.dart';
 import 'package:ditonton/common/failure.dart';
 import 'package:ditonton/domain/usecases/get_tv_series_detail.dart';
@@ -6,7 +6,7 @@ import 'package:ditonton/domain/usecases/get_tv_series_recommendations.dart';
 import 'package:ditonton/domain/usecases/get_watchlist_status.dart';
 import 'package:ditonton/domain/usecases/remove_watchlist_tv_series.dart';
 import 'package:ditonton/domain/usecases/save_watchlist_tv_series.dart';
-import 'package:ditonton/common/state_enum.dart';
+import 'package:ditonton/common/ui_state.dart';
 import 'package:ditonton/presentation/provider/tv_series_detail_notifier.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mockito/annotations.dart';
@@ -45,8 +45,8 @@ void main() {
       saveWatchlist: mockSaveWatchlist,
       removeWatchlist: mockRemoveWatchlist,
     )..addListener(() {
-      listenerCallCount += 1;
-    });
+        listenerCallCount += 1;
+      });
   });
 
   final tId = 1;
@@ -68,9 +68,9 @@ void main() {
 
   void _arrangeUsecase() {
     when(mockGetTVSeriesDetail.execute(tId))
-        .thenAnswer((_) async => Right(testTVSeriesDetail));
+        .thenAnswer((_) async => SuccessResult(testTVSeriesDetail));
     when(mockGetTVSeriesRecommendations.execute(tId))
-        .thenAnswer((_) async => Right(tTVSeriesList));
+        .thenAnswer((_) async => SuccessResult(tTVSeriesList));
   }
 
   group('Get TVSeries Detail', () {
@@ -105,16 +105,17 @@ void main() {
       expect(listenerCallCount, 3);
     });
 
-    test('should change recommendation TVSeries when data is gotten successfully',
-            () async {
-          // arrange
-          _arrangeUsecase();
-          // act
-          await provider.fetchTVSeriesDetail(tId);
-          // assert
-          expect(provider.tvSeriesState, requestState.Loaded);
-          expect(provider.tvSeriesRecommendations, tTVSeriesList);
-        });
+    test(
+        'should change recommendation TVSeries when data is gotten successfully',
+        () async {
+      // arrange
+      _arrangeUsecase();
+      // act
+      await provider.fetchTVSeriesDetail(tId);
+      // assert
+      expect(provider.tvSeriesState, requestState.Loaded);
+      expect(provider.tvSeriesRecommendations, tTVSeriesList);
+    });
   });
 
   group('Get TVSeries Recommendations', () {
@@ -129,22 +130,22 @@ void main() {
     });
 
     test('should update recommendation state when data is gotten successfully',
-            () async {
-          // arrange
-          _arrangeUsecase();
-          // act
-          await provider.fetchTVSeriesDetail(tId);
-          // assert
-          expect(provider.recommendationState, requestState.Loaded);
-          expect(provider.tvSeriesRecommendations, tTVSeriesList);
-        });
+        () async {
+      // arrange
+      _arrangeUsecase();
+      // act
+      await provider.fetchTVSeriesDetail(tId);
+      // assert
+      expect(provider.recommendationState, requestState.Loaded);
+      expect(provider.tvSeriesRecommendations, tTVSeriesList);
+    });
 
     test('should update error message when request in successful', () async {
       // arrange
       when(mockGetTVSeriesDetail.execute(tId))
-          .thenAnswer((_) async => Right(testTVSeriesDetail));
+          .thenAnswer((_) async => SuccessResult(testTVSeriesDetail));
       when(mockGetTVSeriesRecommendations.execute(tId))
-          .thenAnswer((_) async => Left(ServerFailure('Failed')));
+          .thenAnswer((_) async => FailureResult(ServerFailure('Failed')));
       // act
       await provider.fetchTVSeriesDetail(tId);
       // assert
@@ -166,7 +167,7 @@ void main() {
     test('should execute save watchlist when function called', () async {
       // arrange
       when(mockSaveWatchlist.execute(testTVSeriesDetail))
-          .thenAnswer((_) async => Right('Success'));
+          .thenAnswer((_) async => SuccessResult('Success'));
       when(mockGetWatchlistStatus.execute(testTVSeriesDetail.id))
           .thenAnswer((_) async => true);
       // act
@@ -178,7 +179,7 @@ void main() {
     test('should execute remove watchlist when function called', () async {
       // arrange
       when(mockRemoveWatchlist.execute(testTVSeriesDetail))
-          .thenAnswer((_) async => Right('Removed'));
+          .thenAnswer((_) async => SuccessResult('Removed'));
       when(mockGetWatchlistStatus.execute(testTVSeriesDetail.id))
           .thenAnswer((_) async => false);
       // act
@@ -190,7 +191,7 @@ void main() {
     test('should update watchlist status when add watchlist success', () async {
       // arrange
       when(mockSaveWatchlist.execute(testTVSeriesDetail))
-          .thenAnswer((_) async => Right('Added to Watchlist'));
+          .thenAnswer((_) async => SuccessResult('Added to Watchlist'));
       when(mockGetWatchlistStatus.execute(testTVSeriesDetail.id))
           .thenAnswer((_) async => true);
       // act
@@ -205,7 +206,7 @@ void main() {
     test('should update watchlist message when add watchlist failed', () async {
       // arrange
       when(mockSaveWatchlist.execute(testTVSeriesDetail))
-          .thenAnswer((_) async => Left(DatabaseFailure('Failed')));
+          .thenAnswer((_) async => FailureResult(DatabaseFailure('Failed')));
       when(mockGetWatchlistStatus.execute(testTVSeriesDetail.id))
           .thenAnswer((_) async => false);
       // act
@@ -219,10 +220,10 @@ void main() {
   group('on Error', () {
     test('should return error when data is unsuccessful', () async {
       // arrange
-      when(mockGetTVSeriesDetail.execute(tId))
-          .thenAnswer((_) async => Left(ServerFailure('Server Failure')));
+      when(mockGetTVSeriesDetail.execute(tId)).thenAnswer(
+          (_) async => FailureResult(ServerFailure('Server Failure')));
       when(mockGetTVSeriesRecommendations.execute(tId))
-          .thenAnswer((_) async => Right(tTVSeriesList));
+          .thenAnswer((_) async => SuccessResult(tTVSeriesList));
       // act
       await provider.fetchTVSeriesDetail(tId);
       // assert
